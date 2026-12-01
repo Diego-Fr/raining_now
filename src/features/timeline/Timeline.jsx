@@ -147,15 +147,36 @@ const Timeline = () =>{
     const onMoveHandler = data =>{
         let item_size = data.total / (items.length-1)
         let index = Math.round(data.left / item_size)
-        
+
 
         dispatch(setTimelineShowingIndex(items[index] ? index : timelineOptions.showingIndex))
-        
+
 
         // setFollowConfig(state=>({
         //     ...state,
         //     left: data.left
         // }))
+    }
+
+    //clicar/tocar em qualquer ponto da barra (não só arrastar o bolinha) já pula pro horário daquele ponto
+    const seekFromPointer = clientX =>{
+        if(!draggableContainer.current || items.length === 0) return;
+
+        const bounds = draggableContainer.current.getBoundingClientRect()
+        const x = Math.min(Math.max(clientX - bounds.left, 0), bounds.width)
+        const item_size = bounds.width / (items.length - 1)
+        const index = Math.round(x / item_size)
+
+        dispatch(setTimelineShowingIndex(items[index] ? index : timelineOptions.showingIndex))
+    }
+
+    const timelineClickHandler = e =>{
+        seekFromPointer(e.clientX)
+    }
+
+    const timelineTouchHandler = e =>{
+        const touch = e.changedTouches[0]
+        if(touch) seekFromPointer(touch.clientX)
     }
 
     return (
@@ -168,7 +189,7 @@ const Timeline = () =>{
                     }
                 </div>
                 <div className={styles.itemsWrapper}>
-                    <div className={styles.timeline} ref={draggableContainer}>
+                    <div className={styles.timeline} ref={draggableContainer} onClick={timelineClickHandler} onTouchEnd={timelineTouchHandler}>
                         <Draggable containerRef={draggableContainer} onMove={onMoveHandler} text={items[timelineOptions.showingIndex] && moment(parseDateFromKey(items[timelineOptions.showingIndex]?.key), 'YYYYMMDDHHmm').subtract(3, 'hours').format('DD-MM-YYYY HH:mm')}></Draggable>
                     </div>
                     <div className={styles.bottomWrapper}>

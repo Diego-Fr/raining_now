@@ -8,6 +8,9 @@
     z-index: 2000;
     width: 100%;
     height: 100%;
+    height: 100dvh; //no mobile, 100% (via 100vh) muda de tamanho conforme a barra do navegador esconde/aparece,
+                    //fazendo o modal (centralizado por flex) "pular" de posição. 100dvh acompanha a altura visível real,
+                    //igual o mapa em Map.jsx já faz.
     display: flex;
     align-items: center;
     justify-content: center;
@@ -98,4 +101,54 @@
     0%   {transform: scale(95%); opacity: 0.8;}
     100% {transform: scale(100%); opacity: 1;}
   }
+
+//no mobile o cabeçalho vira 3 linhas: título+prefixo do posto, período, agrupamento -
+//em vez do nome gigante empilhado com os campos espremidos do lado
+@media only screen and (max-width: 768px) {
+    .container{
+        .title_container{
+            flex-direction: column;
+
+            .title{
+                padding: 1rem 1rem 0.25rem;
+                display: flex;
+                align-items: baseline;
+                flex-wrap: wrap;
+                gap: 6px;
+
+                .name{
+                    font-size: 1.1rem;
+                }
+
+                .prefix{
+                    font-size: 0.8rem;
+                }
+            }
+
+            .fieldsWrapper{
+                width: 100%;
+                flex-direction: column;
+
+                > *{
+                    width: 100%;
+                    box-sizing: border-box;
+                    padding: 0.25rem 1rem !important;
+                }
+
+                //deixa "Agrupamento" na mesma linha do select, em vez de empilhado (o componente Select
+                //sempre põe o <label> acima do campo; aqui força os dois lado a lado só nesse uso)
+                .groupingWrapper > div{
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+
+                    > label{
+                        white-space: nowrap;
+                        flex-shrink: 0;
+                    }
+                }
+            }
+        }
+    }
+}
 

@@ -9,7 +9,7 @@ const BottomLeft = _ =>{
         <div className={styles.container}>
             <div className={styles.logo}>
                 {!isMobile && <GlobalLegend/>}
-                <ScaleBar/>
+                {!isMobile && <ScaleBar/>}
             </div>
         </div>
     )

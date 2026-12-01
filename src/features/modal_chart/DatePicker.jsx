@@ -93,10 +93,10 @@ const DatePicker = () =>{
 
     return (
         <div className={styles.container}>
-            <div style={{width: 'fit-content'}}>
-                <div>Periodo</div>
+            <div className={styles.periodWrapper}>
+                <div className={styles.periodLabel}>Periodo</div>
                 <div className={styles.inputsContainer}>
-                    <div style={{ position:'relative'}}>
+                    <div className={styles.inputWrapper} style={{ position:'relative'}}>
                         <input readOnly className={styles.inputBox} ref={inputStartRef} value={formatDateToBrazil(startDate.clone(), 'DD-MM-YYYY')} type="text" onBlur={e=>handleBlur(e)} onFocus={_=> setShowStart(true)}></input>
                         <Suspense fallback={<div></div>}>
                             { showStart && <div ref={calendarStartRef} className={styles.dateContainer}><DayPicker
@@ -109,7 +109,7 @@ const DatePicker = () =>{
                         </Suspense>
                         
                     </div>
-                    <div style={{ position:'relative'}}>
+                    <div className={styles.inputWrapper} style={{ position:'relative'}}>
                         <input readOnly={true} className={styles.inputBox} value={formatDateToBrazil(endDate.clone(), 'DD-MM-YYYY')} ref={inputEndRef} type="text" onBlur={e=>handleBlurEnd(e)} onFocus={_=> setShowEnd(true)}></input>
                         <Suspense fallback={<div></div>}>
                         { showEnd && <div ref={calendarEndRef} className={styles.dateContainer}><DayPicker
@@ -122,7 +122,7 @@ const DatePicker = () =>{
                         </Suspense>
                     </div>
                 </div>
-                <div style={{display: 'flex', justifyContent: 'space-between', fontSize: 'smaller'}}><div>Início</div><div>Fim</div></div>
+                <div className={styles.captions}><div>Início</div><div>Fim</div></div>
             </div>
         </div>
     )

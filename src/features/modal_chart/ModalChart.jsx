@@ -255,8 +255,8 @@ const ModalChart = () =>{
                     </div>
                     <div className={styles.fieldsWrapper}>
                         <DatePicker/>
-                        <div style={{padding: '20px'}}>
-                            <Select 
+                        <div style={{padding: '20px'}} className={styles.groupingWrapper}>
+                            <Select
                                 label='Agrupamento'
                                 list={[{label: 'Coleta', value: 'minute'},{label:'Hora', value: 'hour'}, {label: 'Dia', value: 'day'}]}
                                 placeholder={'Selecionar'}

@@ -9,18 +9,28 @@
 }
 
 .container{
-    
+
     padding: 20px;
     position: relative;
     width: 100%;
-    
+
+    .periodWrapper{
+        width: fit-content;
+    }
+
+    .captions{
+        display: flex;
+        justify-content: space-between;
+        font-size: smaller;
+    }
+
 
     .inputsContainer{
         border: 1px solid rgb(194, 194, 194);
         display: flex;
         width: fit-content;
         border-radius: 3px;
-        
+
     }
 
     .inputBox{
@@ -34,9 +44,48 @@
         &:focus{
             outline: 0;
         }
-        
+
         &::after{
             content: 'até';
+        }
+    }
+}
+
+//no mobile, "Período" fica na mesma linha das datas, e tira a legenda "Início/Fim" (redundante ali)
+@media only screen and (max-width: 768px) {
+    .container{
+        .periodWrapper{
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .periodLabel{
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .captions{
+            display: none;
+        }
+
+        .inputsContainer{
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+        }
+
+        //o item flex de verdade é esse wrapper (o input é só um filho dele, flex não se aplica ali)
+        .inputWrapper{
+            flex: 1;
+            min-width: 0;
+        }
+
+        .inputBox{
+            width: 100%;
+            box-sizing: border-box;
         }
     }
 }
