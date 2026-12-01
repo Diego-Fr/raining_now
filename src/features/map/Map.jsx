@@ -47,13 +47,9 @@ const Map = () =>{
             updateStations()
         )
         if (mapRef.current && !mapInstanceRef.current) {
-            const map = L.map(mapRef.current, 
+            const map = L.map(mapRef.current,
                 {zoomControl: false, minZoom: 7, zoomDelta: 0.1, wheelPxPerZoomLevel: 3100, attributionControl:false})
-      
-            L.tileLayer.grayscale('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors'
-            }).addTo(map);
-            
+            //camada base fica a cargo do <BaseLayerSwitcher/>, que também deixa o usuário trocar pra satélite/osm
 
             let svg = L.svg().addTo(map)
       
