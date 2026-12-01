@@ -2,7 +2,7 @@ import styles from "./TopRight.module.scss"
 import { FaChartBar,FaLayerGroup } from "react-icons/fa";
 import { FaMap } from "react-icons/fa6";
 import {useDispatch, useSelector} from 'react-redux'
-import { setShow } from "@store/sideMenuSlice";
+import { setShow as setShowSidemenu } from "@store/sideMenuSlice";
 import {setShow as setShowLayersControl} from '@store/layersControlSlice'
 import { useEffect, useRef, useState } from "react";
 import baseLayers from "../../map/baseLayers";
@@ -10,42 +10,55 @@ import baseLayers from "../../map/baseLayers";
 
 const TopRight = _ =>{
     const dispatch = useDispatch()
-    const {show} = useSelector(state => state.layerscontrol)
+    const sidemenuShow = useSelector(state => state.sidemenu.show)
+    const layersShow = useSelector(state => state.layerscontrol.show)
     const map = useSelector(state => state.map.map)
-    const showLayersControlRef = useRef(false)
     const baseLayerRef = useRef(null)
 
     const [showBaseLayers, setShowBaseLayers] = useState(false)
     const [activeBaseLayerId, setActiveBaseLayerId] = useState(baseLayers[0].id)
 
-
-    const [items, setItems] = useState({
-        filter: {id: 'filter', label: 'Gráficos', icon: <FaChartBar />, onclick: sidemenuClick, active: false},
-        layers: {id: 'layers', label: 'Camadas Auxiliares', icon: <FaLayerGroup />, onclick: layersClick, active:false},
-        basemap: {id: 'basemap', label: 'Tipo de Mapa', icon: <FaMap />, onclick: _=>setShowBaseLayers(state=>!state), active:false},
-    })
-
-    function sidemenuClick(){
-        dispatch(setShow(true))
+    //só um desses painéis fica aberto por vez: ao abrir um, fecha qualquer outro que esteja mostrando
+    const closeOthers = except =>{
+        if(except != 'filter' && sidemenuShow) dispatch(setShowSidemenu(false))
+        if(except != 'layers' && layersShow) dispatch(setShowLayersControl(false))
+        if(except != 'basemap' && showBaseLayers) setShowBaseLayers(false)
     }
 
-
-    function layersClick(){
-        // showLayersControlRef.current = !showLayersControlRef.current
-        dispatch(setShowLayersControl(state=>!state))
+    const sidemenuClick = () =>{
+        if(sidemenuShow){
+            dispatch(setShowSidemenu(false))
+        } else {
+            closeOthers('filter')
+            dispatch(setShowSidemenu(true))
+        }
     }
 
-    useEffect(_=>{
-        setItems(state =>({
-            ...state, layers: {...state.layers, active: show}
-        }))
-    },[show])
+    const layersClick = () =>{
+        if(layersShow){
+            dispatch(setShowLayersControl(false))
+        } else {
+            closeOthers('layers')
+            dispatch(setShowLayersControl(true))
+        }
+    }
 
-    useEffect(_=>{
-        setItems(state =>({
-            ...state, basemap: {...state.basemap, active: showBaseLayers}
-        }))
-    },[showBaseLayers])
+    const basemapClick = () =>{
+        if(showBaseLayers){
+            setShowBaseLayers(false)
+        } else {
+            closeOthers('basemap')
+            setShowBaseLayers(true)
+        }
+    }
+
+    //monta a lista a cada render (barato, só 3 itens) pra sempre pegar os valores atuais de
+    //sidemenuShow/layersShow/showBaseLayers - guardar isso num useState travava os onclick no 1º render
+    const items = {
+        filter: {id: 'filter', label: 'Gráficos', icon: <FaChartBar />, onclick: sidemenuClick, active: sidemenuShow},
+        layers: {id: 'layers', label: 'Camadas Auxiliares', icon: <FaLayerGroup />, onclick: layersClick, active: layersShow},
+        basemap: {id: 'basemap', label: 'Tipo de Mapa', icon: <FaMap />, onclick: basemapClick, active: showBaseLayers},
+    }
 
     //cria a camada base padrão assim que o mapa existir (equivalente ao que antes era criado direto no Map.jsx).
     //bringToBack() garante que ela fique sempre atrás das demais camadas (limite estadual, subugrhi, radar...),
