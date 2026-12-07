@@ -1,3 +1,5 @@
+import { registerGrayscaleTileLayer } from '../../utils/TileLayer.Grayscale'
+
 //definição das camadas base disponíveis no seletor estilo Google Maps.
 //"swatch" é só um gradiente css usado como miniatura (sem precisar baixar/embutir imagem real de tile).
 const baseLayers = [
@@ -5,9 +7,15 @@ const baseLayers = [
         id: 'grayscale',
         label: 'Padrão',
         swatch: 'linear-gradient(135deg, #d8d8d8, #8a8a8a)',
-        create: () => L.tileLayer.grayscale('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '&copy; OpenStreetMap contributors'
-        })
+        //re-registra na hora do clique, em vez de confiar só no registro feito na importação do módulo:
+        //o L global vem de um <script> externo, e dependendo de quando/como ele termina de carregar,
+        //L.tileLayer.grayscale pode não existir ainda (ou já ter sido perdido) nesse momento
+        create: () => {
+            registerGrayscaleTileLayer()
+            return L.tileLayer.grayscale('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            })
+        }
     },
     {
         id: 'satellite',
